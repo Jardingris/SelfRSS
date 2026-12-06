@@ -47,6 +47,10 @@ def parse_gamewith_page(html: str, page_url: str) -> ParsedPage:
         except ValueError:
             raise ExtractionError(f"GameWith card has unexpected host: {url}")
 
+        label = card.select_one("._last-update ._time")
+        if label is not None and _clean_text(label) == "PR":
+            continue
+
         time_element = card.select_one("time[datetime]")
         if time_element is None:
             raise ExtractionError("GameWith card is missing datetime")

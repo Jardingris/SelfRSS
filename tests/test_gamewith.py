@@ -58,6 +58,21 @@ class GameWithParserTests(unittest.TestCase):
         with self.assertRaisesRegex(ExtractionError, "datetime"):
             parse_gamewith_page(broken, "https://gamewith.jp/pc/news")
 
+    def test_skips_pr_card_without_datetime(self) -> None:
+        pr_card = """
+        <li class="article-news-list_item" gtm-ga4-module-type="ニュース広告枠">
+          <a href="https://gamewith.jp/gamedb/19004/articles/66721">
+            <div class="_title">広告</div>
+            <div class="_last-update"><div class="_time">PR</div></div>
+          </a>
+        </li>
+        """
+        html = GAMEWITH_HTML.replace("  </ul>", f"{pr_card}  </ul>", 1)
+
+        page = parse_gamewith_page(html, "https://gamewith.jp/pc/news")
+
+        self.assertEqual([article.title for article in page.articles], ["採掘から工場経営まで！"])
+
     def test_rejects_unknown_external_card_host(self) -> None:
         broken = GAMEWITH_HTML.replace(
             "/gamedb/18014/articles/61757?utm_medium=rss",
